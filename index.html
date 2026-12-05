@@ -1,0 +1,3028 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Волшебное путешествие Златы</title>
+  <style>
+    /* Полная автономность: безопасные отступы iOS/Android, плавная типографика и защита от случайного скролла */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --glass-bg: rgba(34, 23, 52, 0.42);
+      --glass-border: rgba(255, 244, 208, 0.45);
+      --gold-soft: #ffe38a;
+      --gold-warm: #ffb84d;
+      --rose-soft: #ff9ebb;
+      --text-cream: #fff9eb;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1a1229;
+      color: var(--text-cream);
+      font-family: "Trebuchet MS", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      touch-action: none;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      padding-top: calc(10px + var(--safe-top));
+      padding-bottom: calc(12px + var(--safe-bottom));
+      padding-left: calc(12px + var(--safe-left));
+      padding-right: calc(12px + var(--safe-right));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .glass-btn {
+      pointer-events: auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--glass-border);
+      color: var(--text-cream);
+      border-radius: 999px;
+      padding: 9px 14px;
+      min-height: 44px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(14, 9, 24, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(58, 39, 84, 0.56);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.93);
+    }
+
+    .glass-btn.is-active {
+      background: linear-gradient(135deg, rgba(255, 214, 110, 0.45), rgba(255, 158, 187, 0.36));
+      border-color: rgba(255, 246, 204, 0.92);
+      box-shadow: 0 0 18px rgba(255, 212, 115, 0.45);
+    }
+
+    .primary-btn {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #ffd166 0%, #f4978e 100%);
+      color: #2b1836;
+      border: 2px solid rgba(255, 251, 230, 0.9);
+      border-radius: 999px;
+      padding: 13px 26px;
+      min-height: 48px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 12px 28px rgba(20, 10, 32, 0.38), 0 0 24px rgba(255, 210, 120, 0.42);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .primary-btn:hover {
+      box-shadow: 0 14px 32px rgba(20, 10, 32, 0.44), 0 0 32px rgba(255, 224, 145, 0.65);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.94);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scene-dots {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(28, 18, 44, 0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 240, 198, 0.28);
+      border-radius: 999px;
+      padding: 6px 10px;
+    }
+
+    .scene-dot-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 244, 210, 0.35);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-cream);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .scene-dot-btn.active {
+      background: linear-gradient(135deg, #ffe082, #ff9ebb);
+      color: #2b1836;
+      border-color: #fffbe6;
+      transform: scale(1.1);
+    }
+
+    .bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle-card {
+      pointer-events: auto;
+      max-width: min(720px, 94vw);
+      background: rgba(27, 17, 42, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 238, 194, 0.45);
+      border-radius: 24px;
+      padding: 12px 18px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(12, 8, 22, 0.36);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .subtitle-speaker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold-soft);
+      margin-bottom: 3px;
+    }
+
+    .subtitle-text {
+      font-size: clamp(14px, 2.3vw, 17px);
+      line-height: 1.45;
+      color: var(--text-cream);
+      margin: 0;
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Оверлей титульного экрана (Сцена 0) */
+    .overlay-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(68px + var(--safe-top)) calc(16px + var(--safe-right)) calc(84px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      pointer-events: none;
+    }
+
+    .title-card {
+      pointer-events: auto;
+      max-width: 540px;
+      width: 100%;
+      background: rgba(29, 18, 46, 0.52);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 236, 184, 0.55);
+      border-radius: 32px;
+      padding: clamp(20px, 4vw, 34px);
+      text-align: center;
+      box-shadow: 0 20px 48px rgba(12, 7, 22, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    .badge-for-zlata {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 214, 112, 0.24);
+      border: 1px solid rgba(255, 238, 186, 0.55);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin-bottom: 10px;
+    }
+
+    .main-title {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 5vw, 38px);
+      line-height: 1.18;
+      color: #fffdf5;
+      text-shadow: 0 4px 18px rgba(255, 200, 110, 0.35);
+    }
+
+    .main-desc {
+      margin: 0 0 20px;
+      font-size: clamp(14px, 2.2vw, 16px);
+      line-height: 1.55;
+      color: rgba(255, 247, 228, 0.92);
+    }
+
+    .quick-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .mini-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 240, 198, 0.38);
+      color: var(--text-cream);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.2s ease;
+    }
+
+    .mini-chip:hover {
+      background: rgba(255, 222, 130, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Панель прогресса интерактивного задания (Сцена 4) */
+    .quest-hud {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      pointer-events: none;
+      width: min(640px, 92vw);
+      background: rgba(24, 16, 42, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 232, 168, 0.5);
+      border-radius: 22px;
+      padding: 10px 16px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(10, 6, 20, 0.4);
+    }
+
+    .quest-title {
+      font-size: clamp(14px, 2.4vw, 17px);
+      font-weight: 800;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+
+    .quest-sub {
+      font-size: clamp(12px, 2vw, 14px);
+      color: var(--text-cream);
+      margin-bottom: 8px;
+    }
+
+    .words-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      min-height: 24px;
+    }
+
+    .word-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 240, 200, 0.25);
+      color: rgba(255, 248, 232, 0.55);
+      transition: all 0.3s ease;
+    }
+
+    .word-pill.lit {
+      background: linear-gradient(135deg, rgba(255, 220, 120, 0.42), rgba(255, 158, 187, 0.36));
+      border-color: #fff4c2;
+      color: #fffdf5;
+      box-shadow: 0 0 12px rgba(255, 215, 125, 0.5);
+    }
+
+    /* Финальная праздничная открытка для Златы (Сцена 5) */
+    .postcard-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(62px + var(--safe-top)) calc(14px + var(--safe-right)) calc(74px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      pointer-events: none;
+    }
+
+    .postcard-card {
+      pointer-events: auto;
+      width: min(560px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(44, 25, 68, 0.84), rgba(28, 18, 46, 0.88));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2.5px solid rgba(255, 226, 145, 0.82);
+      border-radius: 30px;
+      padding: clamp(16px, 3.5vw, 26px);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(10, 6, 20, 0.55), 0 0 36px rgba(255, 210, 115, 0.32), inset 0 0 0 5px rgba(255, 224, 130, 0.14);
+      animation: postcardAppear 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes postcardAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .postcard-crown {
+      font-size: 28px;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .postcard-heading {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 4vw, 28px);
+      color: var(--gold-soft);
+      text-shadow: 0 2px 12px rgba(255, 200, 110, 0.35);
+    }
+
+    .wish-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .wish-tab {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 238, 190, 0.36);
+      color: var(--text-cream);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .wish-tab.active {
+      background: linear-gradient(135deg, #ffe082, #ff9ebb);
+      color: #2b1836;
+      border-color: #fffbe6;
+    }
+
+    .wish-box {
+      background: rgba(255, 248, 228, 0.1);
+      border: 1px solid rgba(255, 235, 180, 0.32);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .wish-message {
+      margin: 0 0 8px;
+      font-size: clamp(13.5px, 2.2vw, 15.5px);
+      line-height: 1.52;
+      color: #fffdf7;
+    }
+
+    .wish-signature {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .custom-wish-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .custom-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    @media (min-width: 520px) {
+      .custom-inputs {
+        grid-template-columns: 1.4fr 1fr;
+      }
+    }
+
+    .wish-input {
+      width: 100%;
+      background: rgba(20, 12, 34, 0.62);
+      border: 1.5px solid rgba(255, 235, 182, 0.45);
+      border-radius: 14px;
+      padding: 8px 12px;
+      color: #fffdf7;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .wish-input:focus {
+      border-color: #ffe082;
+      box-shadow: 0 0 0 3px rgba(255, 224, 130, 0.2);
+    }
+
+    .postcard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .btn-label-hide-xs {
+        display: none;
+      }
+      .scene-dot-btn {
+        width: 25px;
+        height: 25px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+
+  <!-- Верхняя и нижняя панели управления мультфильмом -->
+  <div class="hud-layer" id="hud-layer">
+    <header class="top-bar">
+      <div class="top-left">
+        <button id="btn-home" type="button" class="glass-btn" title="На титульный экран">
+          <span>🏡</span>
+          <span class="btn-label-hide-xs">Начало</span>
+        </button>
+        <button id="btn-autoplay" type="button" class="glass-btn" title="Автопроигрывание сцен">
+          <span id="autoplay-icon">▶️</span>
+          <span id="autoplay-label" class="btn-label-hide-xs">Авто</span>
+        </button>
+      </div>
+
+      <nav aria-label="Сцены мультфильма" class="scene-dots" id="scene-dots">
+        <button type="button" class="scene-dot-btn active" data-scene="0" title="Вступление">0</button>
+        <button type="button" class="scene-dot-btn" data-scene="1" title="Сцена 1: Утро в саду">1</button>
+        <button type="button" class="scene-dot-btn" data-scene="2" title="Сцена 2: Мудрая сова">2</button>
+        <button type="button" class="scene-dot-btn" data-scene="3" title="Сцена 3: Звёздная ночь">3</button>
+        <button type="button" class="scene-dot-btn" data-scene="4" title="Сцена 4: Задание">4</button>
+        <button type="button" class="scene-dot-btn" data-scene="5" title="Сцена 5: Открытка">5</button>
+      </nav>
+
+      <div class="top-right">
+        <button id="btn-sound" type="button" class="glass-btn is-active" aria-label="Переключить музыку">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="btn-label-hide-xs">Музыка</span>
+        </button>
+      </div>
+    </header>
+
+    <footer class="bottom-area" id="bottom-area">
+      <div class="subtitle-card" id="subtitle-card">
+        <div class="subtitle-speaker" id="subtitle-speaker">Рассказчик</div>
+        <p class="subtitle-text" id="subtitle-text">Добро пожаловать в волшебный сад Златы!</p>
+      </div>
+
+      <div class="nav-row" id="nav-row">
+        <button id="btn-prev" type="button" class="glass-btn">
+          <span>←</span>
+          <span>Назад</span>
+        </button>
+        <button id="btn-next" type="button" class="primary-btn">
+          <span id="next-btn-text">Смотреть дальше</span>
+          <span>→</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Сцена 0: Титульный экран -->
+  <section class="overlay-panel" id="title-overlay">
+    <div class="title-card">
+      <div class="badge-for-zlata">✨ Специальный мультфильм для Златы ✨</div>
+      <h1 class="main-title">Волшебное путешествие Златы</h1>
+      <p class="main-desc">
+        Отправляйся в добрый сказочный сад от рассвета до звёздной ночи, помоги зажечь созвездие Златы и открой особенную праздничную открытку с тёплыми пожеланиями.
+      </p>
+      <button id="btn-start-movie" type="button" class="primary-btn">
+        <span>🌟</span>
+        <span>Смотреть мультик</span>
+      </button>
+
+      <div class="quick-jumps">
+        <button type="button" class="mini-chip" data-jump="1">1. Утро в саду</button>
+        <button type="button" class="mini-chip" data-jump="2">2. Сова и закат</button>
+        <button type="button" class="mini-chip" data-jump="3">3. Звёздная ночь</button>
+        <button type="button" class="mini-chip" data-jump="4">4. Созвездие</button>
+        <button type="button" class="mini-chip" data-jump="5">5. Открытка</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Сцена 4: Интерактивное задание «Зажги созвездие Златы» -->
+  <section class="quest-hud hidden" id="quest-hud">
+    <div class="quest-title" id="quest-title">✨ Задание: Зажги 7 звёзд созвездия Златы</div>
+    <div class="quest-sub" id="quest-sub">Нажимай или проведи пальцем/мышью по мерцающим звёздочкам на небе!</div>
+    <div class="words-ribbon" id="words-ribbon"></div>
+  </section>
+
+  <!-- Сцена 5: Праздничная открытка для Златы -->
+  <section class="postcard-wrap hidden" id="postcard-wrap">
+    <article class="postcard-card">
+      <div class="postcard-crown">👑✨🌸</div>
+      <h2 class="postcard-heading">Открытка для Златы!</h2>
+
+      <div class="wish-tabs" id="wish-tabs">
+        <button type="button" class="wish-tab active" data-wish="0">Счастья и света</button>
+        <button type="button" class="wish-tab" data-wish="1">Волшебных открытий</button>
+        <button type="button" class="wish-tab" data-wish="2">Уюта и дружбы</button>
+      </div>
+
+      <div class="wish-box">
+        <p class="wish-message" id="wish-message"></p>
+        <div class="wish-signature" id="wish-signature">С любовью и теплом — для самой сияющей Златы ✨</div>
+      </div>
+
+      <div class="custom-wish-row">
+        <div class="custom-inputs">
+          <input id="custom-wish-input" type="text" class="wish-input" maxlength="120" placeholder="Напиши своё пожелание для Златы..." />
+          <input id="custom-from-input" type="text" class="wish-input" maxlength="45" placeholder="От кого (например, Мама и папа)" />
+        </div>
+        <button id="btn-apply-wish" type="button" class="glass-btn" style="padding: 7px 14px; min-height: 38px; font-size: 12.5px;">
+          <span>💌</span>
+          <span>Обновить открытку</span>
+        </button>
+      </div>
+
+      <div class="postcard-actions">
+        <button id="btn-replay-quest" type="button" class="glass-btn">
+          <span>⭐</span>
+          <span>Пройти задание снова</span>
+        </button>
+        <button id="btn-replay-movie" type="button" class="primary-btn" style="padding: 10px 20px; min-height: 44px; font-size: 14px;">
+          <span>🔄</span>
+          <span>Повторить мультик</span>
+        </button>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ДАННЫЕ СЦЕН, ЗАДАНИЯ И ПОЖЕЛАНИЙ ДЛЯ ЗЛАТЫ
+      // =========================================================================
+      const SCENES = [
+        {
+          id: 0,
+          name: 'Вступление',
+          speaker: 'Волшебный сад',
+          subtitle: 'Нажми «Смотреть мультик» или коснись экрана, чтобы услышать нежную мелодию и начать сказку.',
+          nextLabel: 'Смотреть мультик',
+          autoDuration: 0,
+          mood: { day: 0.55, sunset: 0.45, night: 0.0 },
+          showOwl: false,
+          lanternActive: false,
+          pondActive: false
+        },
+        {
+          id: 1,
+          name: 'Утро в цветущем саду',
+          speaker: 'Злата',
+          subtitle: 'Доброе утро, волшебный сад! Какое чудесное начало дня — нажимай на цветы, бабочек и пушистого кролика!',
+          nextLabel: 'Дальше к закату',
+          autoDuration: 9.5,
+          mood: { day: 1.0, sunset: 0.0, night: 0.0 },
+          showOwl: false,
+          lanternActive: false,
+          pondActive: true
+        },
+        {
+          id: 2,
+          name: 'Встреча со светящейся совой',
+          speaker: 'Мудрая Совушка',
+          subtitle: 'Привет, Злата! Когда небо становится золотисто-розовым, я зажигаю огни сказки. Нажми на меня или на Злату!',
+          nextLabel: 'Навстречу звёздам',
+          autoDuration: 10.5,
+          mood: { day: 0.0, sunset: 1.0, night: 0.0 },
+          showOwl: true,
+          lanternActive: true,
+          pondActive: true
+        },
+        {
+          id: 3,
+          name: 'Звёздная ночь и фонарик',
+          speaker: 'Злата',
+          subtitle: 'Смотри, сколько звёзд и светлячков! Мой фонарик освещает тропинку — нажимай на небо, чтобы зажигать огоньки.',
+          nextLabel: 'К звёздному заданию',
+          autoDuration: 10.5,
+          mood: { day: 0.0, sunset: 0.0, night: 1.0 },
+          showOwl: true,
+          lanternActive: true,
+          pondActive: true
+        },
+        {
+          id: 4,
+          name: 'Интерактивное задание',
+          speaker: 'Созвездие Златы',
+          subtitle: 'Зажги все 7 волшебных звёзд на небе, чтобы сложить сияющее созвездие Златы!',
+          nextLabel: 'Открыть открытку',
+          autoDuration: 0,
+          mood: { day: 0.0, sunset: 0.0, night: 1.0 },
+          showOwl: true,
+          lanternActive: true,
+          pondActive: true
+        },
+        {
+          id: 5,
+          name: 'Открытка для Златы',
+          speaker: 'С праздником, Злата!',
+          subtitle: 'Пусть каждый день приносит радость, тепло, добрых друзей и маленькие чудеса!',
+          nextLabel: 'Повторить сначала',
+          autoDuration: 0,
+          mood: { day: 0.0, sunset: 0.35, night: 0.65 },
+          showOwl: true,
+          lanternActive: true,
+          pondActive: true
+        }
+      ];
+
+      const QUEST_WORDS = ['Свет', 'Мечта', 'Радость', 'Дружба', 'Чудо', 'Тепло', 'Любовь'];
+
+      const PRESET_WISHES = [
+        {
+          text: 'Дорогая Злата! Пусть твоя жизнь сияет так же ярко, как утреннее солнце и звёзды в волшебном саду. Желаем тебе звонкого смеха, добрых сказок, крепкого здоровья и исполнения самых заветных желаний!',
+          sign: 'С любовью и теплом — для самой сияющей Златы ✨'
+        },
+        {
+          text: 'Милая Злата! Пусть каждый новый день открывает перед тобой удивительные и добрые чудеса, дарит вдохновение для творчества, верных друзей рядом и море солнечных улыбок!',
+          sign: 'Пусть сбываются мечты — с нежностью для Златы 🌟'
+        },
+        {
+          text: 'Любимая Злата! Желаем тебе тёплого уюта, радостных встреч, лёгких шагов по сказочным тропинкам и волшебства в каждом мгновении — большого и маленького!',
+          sign: 'Обнимаем крепко и желаем счастья — твоей Злате 💖'
+        }
+      ];
+
+      // =========================================================================
+      // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+      // =========================================================================
+      const state = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        time: 0,
+        sceneIndex: 0,
+        transitionAlpha: 0, // 0..1 плавная вуаль перехода между сценами
+        pendingSceneIndex: null,
+        autoplay: false,
+        autoplayTimer: 0,
+        soundEnabled: true,
+        audioUnlocked: false,
+        moodMix: { day: 0.55, sunset: 0.45, night: 0.0 },
+        pointerDown: false,
+        lastPointer: null,
+        customWishText: '',
+        customWishFrom: '',
+        activeWishTab: 0,
+        questStars: [],
+        questCompleted: false,
+        questCompleteCelebrated: false,
+        goToPostcardBtn: null
+      };
+
+      // =========================================================================
+      // 3. НЕЖНЫЙ МУЗЫКАЛЬНЫЙ ДВИЖОК (WEB AUDIO API)
+      // =========================================================================
+      const soundEngine = {
+        ctx: null,
+        masterGain: null,
+        musicGain: null,
+        sfxGain: null,
+        delayNode: null,
+        feedbackGain: null,
+        isPlaying: false,
+        stepIndex: 0,
+        nextNoteTime: 0,
+        schedulerId: null,
+
+        // Нежное медитативное арпеджио в мягкой тональности До-мажор / Ля-минор
+        notes: [
+          261.63, 329.63, 392.00, 523.25,
+          440.00, 392.00, 329.63, 392.00,
+          293.66, 349.23, 440.00, 587.33,
+          523.25, 440.00, 392.00, 329.63
+        ],
+
+        init() {
+          if (this.ctx) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+
+          try {
+            this.ctx = new AudioCtx();
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(state.soundEnabled ? 0.72 : 0.0001, this.ctx.currentTime);
+            this.masterGain.connect(this.ctx.destination);
+
+            this.musicGain = this.ctx.createGain();
+            this.musicGain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+
+            // Лёгкий объёмный эхо-хвост (delay + feedback) для колыбельной атмосферы
+            this.delayNode = this.ctx.createDelay(1.0);
+            this.delayNode.delayTime.setValueAtTime(0.36, this.ctx.currentTime);
+
+            this.feedbackGain = this.ctx.createGain();
+            this.feedbackGain.gain.setValueAtTime(0.24, this.ctx.currentTime);
+
+            const delayFilter = this.ctx.createBiquadFilter();
+            delayFilter.type = 'lowpass';
+            delayFilter.frequency.setValueAtTime(1100, this.ctx.currentTime);
+
+            this.musicGain.connect(this.masterGain);
+            this.musicGain.connect(this.delayNode);
+            this.delayNode.connect(delayFilter);
+            delayFilter.connect(this.feedbackGain);
+            this.feedbackGain.connect(this.delayNode);
+            delayFilter.connect(this.masterGain);
+
+            this.sfxGain.connect(this.masterGain);
+            this.sfxGain.connect(this.delayNode);
+          } catch (err) {
+            // Безопасно продолжаем работу без звука, если движок недоступен
+          }
+        },
+
+        async unlockOnInteraction() {
+          if (!this.ctx) {
+            this.init();
+          }
+          if (!this.ctx) return;
+          try {
+            if (this.ctx.state === 'suspended') {
+              await this.ctx.resume();
+            }
+            state.audioUnlocked = true;
+            if (state.soundEnabled && !this.isPlaying) {
+              this.startMusic();
+            }
+            if (state.soundEnabled && this.masterGain) {
+              const now = this.ctx.currentTime;
+              this.masterGain.gain.cancelScheduledValues(now);
+              this.masterGain.gain.setTargetAtTime(0.72, now, 0.25);
+            }
+          } catch (err) {
+            // Игнорируем ошибку разблокировки
+          }
+        },
+
+        toggleSound() {
+          this.init();
+          state.soundEnabled = !state.soundEnabled;
+          const icon = document.getElementById('sound-icon');
+          const btn = document.getElementById('btn-sound');
+
+          if (state.soundEnabled) {
+            icon.textContent = '🔊';
+            btn.classList.add('is-active');
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+            if (this.ctx && this.masterGain) {
+              const now = this.ctx.currentTime;
+              this.masterGain.gain.cancelScheduledValues(now);
+              this.masterGain.gain.setTargetAtTime(0.72, now, 0.25);
+            }
+            if (!this.isPlaying) {
+              this.startMusic();
+            }
+          } else {
+            icon.textContent = '🔇';
+            btn.classList.remove('is-active');
+            if (this.ctx && this.masterGain) {
+              const now = this.ctx.currentTime;
+              this.masterGain.gain.cancelScheduledValues(now);
+              this.masterGain.gain.setTargetAtTime(0.0001, now, 0.2);
+            }
+          }
+        },
+
+        startMusic() {
+          if (!this.ctx || this.isPlaying) return;
+          this.isPlaying = true;
+          this.nextNoteTime = this.ctx.currentTime + 0.06;
+
+          const tick = () => {
+            if (!this.isPlaying || !this.ctx) return;
+            while (this.nextNoteTime < this.ctx.currentTime + 0.35) {
+              this.scheduleNote(this.notes[this.stepIndex], this.nextNoteTime);
+              this.nextNoteTime += 0.92;
+              this.stepIndex = (this.stepIndex + 1) % this.notes.length;
+            }
+            this.schedulerId = window.setTimeout(tick, 140);
+          };
+          tick();
+        },
+
+        scheduleNote(freq, time) {
+          if (!this.ctx || !this.musicGain || !state.soundEnabled) return;
+          try {
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(freq, time);
+
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq * 0.5, time);
+
+            const subGain = this.ctx.createGain();
+            subGain.gain.setValueAtTime(0.22, time);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1050, time);
+
+            gain.gain.setValueAtTime(0.0001, time);
+            gain.gain.linearRampToValueAtTime(0.26, time + 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.0001, time + 1.55);
+
+            osc1.connect(filter);
+            osc2.connect(subGain);
+            subGain.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.musicGain);
+
+            osc1.start(time);
+            osc2.start(time);
+            osc1.stop(time + 1.62);
+            osc2.stop(time + 1.62);
+          } catch (err) {}
+        },
+
+        playChime(baseFreq = 523.25, notesCount = 2, ratio = 1.25) {
+          if (!state.soundEnabled || !this.ctx || !this.sfxGain) return;
+          try {
+            const now = this.ctx.currentTime;
+            for (let i = 0; i < notesCount; i++) {
+              const t = now + i * 0.1;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(baseFreq * Math.pow(ratio, i), t);
+
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.62);
+
+              osc.connect(gain);
+              gain.connect(this.sfxGain);
+              osc.start(t);
+              osc.stop(t + 0.68);
+            }
+          } catch (err) {}
+        },
+
+        playQuestStar(stepIdx) {
+          // Восходящая гармоническая шкала для каждой из 7 звёзд созвездия
+          const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+          const freq = scale[stepIdx % scale.length] * 1.5;
+          this.playChime(freq, 2, 1.25);
+        },
+
+        playFanfare() {
+          const chord = [523.25, 659.25, 783.99, 1046.5];
+          this.playChime(chord[0], 4, 1.2599);
+        },
+
+        playOwlVoice() {
+          if (!state.soundEnabled || !this.ctx || !this.sfxGain) return;
+          try {
+            const now = this.ctx.currentTime;
+            const parts = [
+              { d: 0, len: 0.24, f1: 392, f2: 349 },
+              { d: 0.3, len: 0.38, f1: 349, f2: 293.66 }
+            ];
+            parts.forEach((p) => {
+              const t = now + p.d;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(p.f1, t);
+              osc.frequency.linearRampToValueAtTime(p.f2, t + p.len);
+
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.linearRampToValueAtTime(0.15, t + 0.06);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + p.len + 0.08);
+
+              osc.connect(gain);
+              gain.connect(this.sfxGain);
+              osc.start(t);
+              osc.stop(t + p.len + 0.1);
+            });
+          } catch (err) {}
+        }
+      };
+
+      // =========================================================================
+      // 4. ПЕРСОНАЖИ И ОБЪЕКТЫ МИРА
+      // =========================================================================
+      const canvas = document.getElementById('scene-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const zlata = {
+        x: 0.44,
+        y: 0,
+        targetX: null,
+        facing: 1,
+        scale: 1,
+        breathPhase: 0,
+        walkPhase: 0,
+        hairPhase: 0,
+        isWalking: false,
+        blinkTimer: 2.3,
+        isBlinking: false,
+        jumpOffset: 0,
+        jumpVel: 0,
+        waveTimer: 0,
+        happyTimer: 0,
+        lanternRaised: 0 // 0..1 плавный подъём волшебного фонарика в ночной сцене
+      };
+
+      const bunny = {
+        x: 0.24,
+        y: 0,
+        targetX: null,
+        facing: 1,
+        hopPhase: 0,
+        hopHeight: 0,
+        earPhase: 0,
+        happyTimer: 0
+      };
+
+      const owl = {
+        x: 0.75,
+        y: 0.3,
+        baseX: 0.75,
+        baseY: 0.3,
+        wingPhase: 0,
+        bobPhase: 0,
+        glowPhase: 0,
+        spinTimer: 0,
+        visibility: 0 // 0..1 плавное появление на ветке/в небе
+      };
+
+      const cottage = {
+        x: 0.84,
+        y: 0,
+        glowBoost: 0
+      };
+
+      const treeLantern = {
+        x: 0.14,
+        y: 0,
+        swingPhase: 0,
+        glowBoost: 0
+      };
+
+      const flowers = [];
+      const flowerPalette = [
+        { petal: '#fff1a8', center: '#ff9f43' },
+        { petal: '#ffc2d4', center: '#ffe066' },
+        { petal: '#e2c2ff', center: '#fff3b0' },
+        { petal: '#b8f2d0', center: '#ffd166' }
+      ];
+
+      const butterflies = [];
+      for (let i = 0; i < 5; i++) {
+        butterflies.push({
+          x: 0.2 + i * 0.15,
+          y: 0.46 + (i % 2) * 0.1,
+          vx: (i % 2 === 0 ? 1 : -1) * 0.026,
+          wingPhase: i * 1.3,
+          driftPhase: i * 1.9,
+          flutterBoost: 0,
+          color: i % 2 === 0 ? '#ffd166' : '#ff9ebb',
+          accent: i % 2 === 0 ? '#fff5c2' : '#ffe5ec'
+        });
+      }
+
+      const clouds = [
+        { x: 0.16, y: 0.15, scale: 1.0, speed: 0.007 },
+        { x: 0.52, y: 0.11, scale: 0.82, speed: 0.005 },
+        { x: 0.84, y: 0.19, scale: 1.12, speed: 0.0062 }
+      ];
+
+      const skyStars = [];
+      for (let i = 0; i < 75; i++) {
+        skyStars.push({
+          x: (i * 0.1973) % 1,
+          y: (i * 0.3137) % 0.54,
+          r: 0.8 + (i % 3) * 0.72,
+          twinklePhase: i * 1.27,
+          twinkleSpeed: 1.3 + (i % 4) * 0.45
+        });
+      }
+
+      const shootingStars = [];
+      let shootingStarTimer = 2.6;
+
+      const fireflies = [];
+      for (let i = 0; i < 28; i++) {
+        fireflies.push({
+          x: Math.random(),
+          y: 0.34 + Math.random() * 0.52,
+          vx: (Math.random() - 0.5) * 0.018,
+          vy: (Math.random() - 0.5) * 0.014,
+          phase: Math.random() * Math.PI * 2,
+          size: 2.2 + Math.random() * 2.2
+        });
+      }
+
+      const particles = [];
+      const ripples = [];
+
+      // =========================================================================
+      // 5. ПАЛИТРЫ НЕБА И ГЕОМЕТРИЯ ЛАНДШАФТА
+      // =========================================================================
+      const PALETTES = {
+        day: {
+          skyTop: [116, 194, 246],
+          skyMid: [184, 234, 253],
+          skyBot: [255, 245, 208],
+          sunColor: [255, 243, 180],
+          sunGlow: [255, 222, 120],
+          farHill: [148, 204, 172],
+          midHill: [112, 182, 134],
+          frontHill: [82, 160, 108],
+          cloud: [255, 252, 245],
+          starAlpha: 0.02,
+          fireflyAlpha: 0.12,
+          glowAlpha: 0.25
+        },
+        sunset: {
+          skyTop: [68, 45, 98],
+          skyMid: [218, 108, 128],
+          skyBot: [255, 198, 122],
+          sunColor: [255, 232, 154],
+          sunGlow: [255, 148, 90],
+          farHill: [110, 72, 116],
+          midHill: [76, 64, 96],
+          frontHill: [50, 52, 74],
+          cloud: [255, 196, 174],
+          starAlpha: 0.35,
+          fireflyAlpha: 0.85,
+          glowAlpha: 0.85
+        },
+        night: {
+          skyTop: [14, 18, 44],
+          skyMid: [30, 38, 78],
+          skyBot: [64, 62, 116],
+          sunColor: [250, 247, 224],
+          sunGlow: [176, 198, 255],
+          farHill: [28, 34, 66],
+          midHill: [22, 29, 54],
+          frontHill: [16, 24, 42],
+          cloud: [86, 94, 142],
+          starAlpha: 1.0,
+          fireflyAlpha: 1.0,
+          glowAlpha: 1.0
+        }
+      };
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function getBlendedPalette() {
+        const d = state.moodMix.day;
+        const s = state.moodMix.sunset;
+        const n = state.moodMix.night;
+        const sum = d + s + n || 1;
+        const wd = d / sum;
+        const ws = s / sum;
+        const wn = n / sum;
+
+        const mixRGB = (key) => [
+          PALETTES.day[key][0] * wd + PALETTES.sunset[key][0] * ws + PALETTES.night[key][0] * wn,
+          PALETTES.day[key][1] * wd + PALETTES.sunset[key][1] * ws + PALETTES.night[key][1] * wn,
+          PALETTES.day[key][2] * wd + PALETTES.sunset[key][2] * ws + PALETTES.night[key][2] * wn
+        ];
+
+        const top = mixRGB('skyTop');
+        const mid = mixRGB('skyMid');
+        const bot = mixRGB('skyBot');
+        const sun = mixRGB('sunColor');
+        const glow = mixRGB('sunGlow');
+        const cloud = mixRGB('cloud');
+
+        return {
+          skyTop: `rgb(${Math.round(top[0])}, ${Math.round(top[1])}, ${Math.round(top[2])})`,
+          skyMid: `rgb(${Math.round(mid[0])}, ${Math.round(mid[1])}, ${Math.round(mid[2])})`,
+          skyBot: `rgb(${Math.round(bot[0])}, ${Math.round(bot[1])}, ${Math.round(bot[2])})`,
+          sunColor: `rgb(${Math.round(sun[0])}, ${Math.round(sun[1])}, ${Math.round(sun[2])})`,
+          sunGlow: `rgba(${Math.round(glow[0])}, ${Math.round(glow[1])}, ${Math.round(glow[2])}, 0.42)`,
+          farHillRGB: mixRGB('farHill'),
+          midHillRGB: mixRGB('midHill'),
+          frontHillRGB: mixRGB('frontHill'),
+          cloudColor: `rgba(${Math.round(cloud[0])}, ${Math.round(cloud[1])}, ${Math.round(cloud[2])}, 0.85)`,
+          starAlpha: PALETTES.day.starAlpha * wd + PALETTES.sunset.starAlpha * ws + PALETTES.night.starAlpha * wn,
+          fireflyAlpha: PALETTES.day.fireflyAlpha * wd + PALETTES.sunset.fireflyAlpha * ws + PALETTES.night.fireflyAlpha * wn,
+          glowAlpha: PALETTES.day.glowAlpha * wd + PALETTES.sunset.glowAlpha * ws + PALETTES.night.glowAlpha * wn
+        };
+      }
+
+      function getFrontHillY(nx) {
+        const base = state.height * 0.74;
+        return (
+          base +
+          Math.sin(nx * Math.PI * 1.4 - 0.4) * (state.height * 0.042) +
+          Math.cos(nx * Math.PI * 2.5 + 0.8) * (state.height * 0.02)
+        );
+      }
+
+      function getMidHillY(nx) {
+        const base = state.height * 0.64;
+        return (
+          base +
+          Math.cos(nx * Math.PI * 1.8 + 0.5) * (state.height * 0.048) +
+          Math.sin(nx * Math.PI * 0.9) * (state.height * 0.028)
+        );
+      }
+
+      function getFarHillY(nx) {
+        const base = state.height * 0.56;
+        return base + Math.sin(nx * Math.PI * 1.2 + 1.1) * (state.height * 0.052);
+      }
+
+      function rebuildFlowers() {
+        flowers.length = 0;
+        const count = clamp(Math.floor(state.width / 115), 7, 16);
+        for (let i = 0; i < count; i++) {
+          const rx = clamp((i + 0.5) / count + Math.sin(i * 19.3) * 0.02, 0.05, 0.95);
+          const col = flowerPalette[i % flowerPalette.length];
+          flowers.push({
+            rx,
+            swayPhase: i * 0.85,
+            swayBoost: 0,
+            bloomBoost: 0,
+            size: 0.82 + (i % 3) * 0.16,
+            petalColor: col.petal,
+            centerColor: col.center
+          });
+        }
+      }
+
+      function updateLayoutPositions() {
+        const minDim = Math.min(state.width, state.height);
+        zlata.scale = clamp(minDim / 650, 0.72, 1.32);
+        zlata.y = getFrontHillY(zlata.x);
+
+        bunny.y = getFrontHillY(bunny.x) + 6 * zlata.scale;
+        owl.baseY = state.height * (state.width < 600 ? 0.27 : 0.29);
+
+        cottage.x = state.width < 520 ? 0.84 : 0.86;
+        cottage.y = getMidHillY(cottage.x) + 8 * zlata.scale;
+
+        treeLantern.x = state.width < 520 ? 0.13 : 0.14;
+        treeLantern.y = getMidHillY(treeLantern.x) - state.height * 0.085;
+
+        if (state.sceneIndex === 4) {
+          layoutQuestConstellation();
+        }
+      }
+
+      function resizeCanvas() {
+        state.width = window.innerWidth;
+        state.height = window.innerHeight;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(state.width * state.dpr);
+        canvas.height = Math.floor(state.height * state.dpr);
+        canvas.style.width = `${state.width}px`;
+        canvas.style.height = `${state.height}px`;
+
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        rebuildFlowers();
+        updateLayoutPositions();
+      }
+
+      // =========================================================================
+      // 6. ИНТЕРАКТИВНОЕ ЗАДАНИЕ «ЗАЖГИ СОЗВЕЗДИЕ ЗЛАТЫ» (7 ЗВЁЗД)
+      // =========================================================================
+      // Точки красивого созвездия-короны/сияния над садом (нормализованные координаты x, y)
+      const CONSTELLATION_SLOTS = [
+        { x: 0.22, y: 0.36 },
+        { x: 0.31, y: 0.23 },
+        { x: 0.41, y: 0.32 },
+        { x: 0.50, y: 0.19 },
+        { x: 0.59, y: 0.32 },
+        { x: 0.69, y: 0.23 },
+        { x: 0.78, y: 0.36 }
+      ];
+
+      function initQuestStars() {
+        state.questStars = [];
+        state.questCompleted = false;
+        state.questCompleteCelebrated = false;
+        state.goToPostcardBtn = null;
+
+        for (let i = 0; i < CONSTELLATION_SLOTS.length; i++) {
+          const slot = CONSTELLATION_SLOTS[i];
+          // Звезда слегка парит рядом со своим узлом созвездия, чтобы ребёнку было легко и приятно на неё нажать
+          state.questStars.push({
+            index: i,
+            word: QUEST_WORDS[i],
+            targetNx: slot.x,
+            targetNy: slot.y,
+            nx: clamp(slot.x + (i % 2 === 0 ? -0.025 : 0.025), 0.12, 0.88),
+            ny: clamp(slot.y + 0.045, 0.17, 0.46),
+            lit: false,
+            litAnim: 0,
+            pulsePhase: i * 0.9
+          });
+        }
+        renderWordsRibbon();
+        updateQuestHudText();
+      }
+
+      function layoutQuestConstellation() {
+        if (!state.questStars.length) return;
+        const compact = state.width < 520;
+        state.questStars.forEach((st, i) => {
+          const slot = CONSTELLATION_SLOTS[i];
+          // На узких экранах немного сжимаем по горизонтали, чтобы крайние звёзды не заходили за края
+          const centerOffset = slot.x - 0.5;
+          st.targetNx = 0.5 + centerOffset * (compact ? 0.84 : 1.0);
+          st.targetNy = slot.y + (compact ? 0.02 : 0);
+          if (!st.lit) {
+            st.nx = clamp(st.targetNx + (i % 2 === 0 ? -0.02 : 0.02), 0.12, 0.88);
+            st.ny = clamp(st.targetNy + 0.035, 0.17, 0.45);
+          }
+        });
+      }
+
+      function renderWordsRibbon() {
+        const ribbon = document.getElementById('words-ribbon');
+        if (!ribbon) return;
+        ribbon.innerHTML = '';
+        state.questStars.forEach((st) => {
+          const pill = document.createElement('span');
+          pill.className = 'word-pill' + (st.lit ? ' lit' : '');
+          pill.textContent = st.lit ? `★ ${st.word}` : `☆ ${st.word}`;
+          ribbon.appendChild(pill);
+        });
+      }
+
+      function updateQuestHudText() {
+        const litCount = state.questStars.filter((s) => s.lit).length;
+        const titleEl = document.getElementById('quest-title');
+        const subEl = document.getElementById('quest-sub');
+        if (!titleEl || !subEl) return;
+
+        titleEl.textContent = `✨ Созвездие Златы: зажжено ${litCount} из ${state.questStars.length} звёзд`;
+        if (state.questCompleted) {
+          subEl.textContent = 'Ура! Созвездие зажглось и открыло праздничную открытку для Златы!';
+        } else {
+          subEl.textContent = 'Нажимай или проведи пальцем/мышью по мерцающим звёздочкам на небе!';
+        }
+      }
+
+      function lightQuestStar(star) {
+        if (star.lit) {
+          // Повторное нажатие на уже зажжённую звезду дарит нежную искорку
+          const px = star.nx * state.width;
+          const py = star.ny * state.height;
+          spawnSparkles(px, py, 8, false);
+          soundEngine.playChime(659.25, 1, 1);
+          return;
+        }
+
+        star.lit = true;
+        star.litAnim = 0.05;
+        const px = star.nx * state.width;
+        const py = star.ny * state.height;
+
+        spawnSparkles(px, py, 16, true);
+        spawnRipple(px, py);
+        soundEngine.playQuestStar(star.index);
+        renderWordsRibbon();
+        updateQuestHudText();
+
+        // Злата радостно подпрыгивает при каждой новой звезде
+        if (zlata.jumpOffset <= 1) {
+          zlata.jumpVel = 195;
+        }
+        zlata.happyTimer = 1.2;
+
+        const allLit = state.questStars.every((s) => s.lit);
+        if (allLit && !state.questCompleted) {
+          state.questCompleted = true;
+          updateQuestHudText();
+          celebrateQuestCompletion();
+        }
+      }
+
+      function celebrateQuestCompletion() {
+        if (state.questCompleteCelebrated) return;
+        state.questCompleteCelebrated = true;
+        soundEngine.playFanfare();
+        zlata.waveTimer = 2.0;
+        zlata.happyTimer = 2.4;
+        if (zlata.jumpOffset <= 1) {
+          zlata.jumpVel = 260;
+        }
+
+        // Тёплый салют из звёздочек и сердечек
+        for (let i = 0; i < 6; i++) {
+          const rx = state.width * (0.2 + i * 0.12);
+          const ry = state.height * (0.22 + (i % 2) * 0.12);
+          spawnSparkles(rx, ry, 14, true);
+        }
+
+        // Показываем кнопку быстрого перехода к открытке прямо на холсте и в нижней панели
+        state.goToPostcardBtn = {
+          x: state.width * 0.5,
+          y: state.height * 0.52,
+          w: Math.min(260, state.width * 0.72),
+          h: 48
+        };
+
+        // Плавный переход к открытке через 1.7 секунды (если пользователь не нажал раньше)
+        window.setTimeout(() => {
+          if (state.sceneIndex === 4 && state.questCompleted) {
+            goToScene(5);
+          }
+        }, 1750);
+      }
+
+      // =========================================================================
+      // 7. ЧАСТИЦЫ И ВОЛНЫ
+      // =========================================================================
+      function spawnSparkles(x, y, count = 12, includeHearts = false) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const spd = 45 + Math.random() * 115;
+          const isHeart = includeHearts && i % 3 === 0;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 24,
+            size: isHeart ? 9 + Math.random() * 5 : 4.5 + Math.random() * 5.5,
+            alpha: 1,
+            life: 0,
+            maxLife: 0.85 + Math.random() * 0.65,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 4,
+            kind: isHeart ? 'heart' : i % 2 === 0 ? 'star' : 'orb',
+            color: i % 2 === 0 ? '#ffe680' : '#ff9ebb'
+          });
+        }
+      }
+
+      function spawnRipple(x, y) {
+        ripples.push({
+          x,
+          y,
+          r: 8,
+          maxR: Math.min(state.width, state.height) * 0.15,
+          alpha: 0.65
+        });
+      }
+
+      // =========================================================================
+      // 8. ОТРИСОВКА СЦЕНЫ НА CANVAS
+      // =========================================================================
+      function drawStar4(cx, cy, outerR, innerR, rot, color, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / 4;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawHeart(cx, cy, size, rot, color, alpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        const s = size * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.6);
+        ctx.bezierCurveTo(-s * 1.4, -s * 0.5, -s * 0.8, -s * 1.6, 0, -s * 0.65);
+        ctx.bezierCurveTo(s * 0.8, -s * 1.6, s * 1.4, -s * 0.5, 0, s * 0.6);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSky(pal) {
+        const grad = ctx.createLinearGradient(0, 0, 0, state.height * 0.76);
+        grad.addColorStop(0, pal.skyTop);
+        grad.addColorStop(0.56, pal.skyMid);
+        grad.addColorStop(1, pal.skyBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        if (pal.starAlpha > 0.02) {
+          skyStars.forEach((st) => {
+            const tw = 0.5 + 0.5 * Math.sin(state.time * st.twinkleSpeed + st.twinklePhase);
+            drawStar4(
+              st.x * state.width,
+              st.y * state.height,
+              st.r * 1.9,
+              st.r * 0.65,
+              state.time * 0.2 + st.twinklePhase,
+              '#fffbe8',
+              pal.starAlpha * tw
+            );
+          });
+        }
+
+        // Падающие звёздочки в ночных сценах
+        shootingStars.forEach((ss) => {
+          ctx.save();
+          ctx.globalAlpha = clamp(ss.alpha, 0, 1);
+          const tailGrad = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 0.14, ss.y - ss.vy * 0.14);
+          tailGrad.addColorStop(0, '#fffbe0');
+          tailGrad.addColorStop(1, 'rgba(255, 245, 190, 0)');
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ss.x, ss.y);
+          ctx.lineTo(ss.x - ss.vx * 0.14, ss.y - ss.vy * 0.14);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ss.x, ss.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Солнце или луна
+        const celX = state.width * 0.78;
+        const celY =
+          state.moodMix.night > 0.5
+            ? state.height * 0.17
+            : state.height * (0.22 + state.moodMix.sunset * 0.12);
+        const r = Math.min(state.width, state.height) * 0.05;
+
+        const glow = ctx.createRadialGradient(celX, celY, r * 0.2, celX, celY, r * 4);
+        glow.addColorStop(0, pal.sunGlow);
+        glow.addColorStop(1, 'rgba(255, 220, 150, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(celX, celY, r * 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = pal.sunColor;
+        ctx.beginPath();
+        ctx.arc(celX, celY, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (state.moodMix.night > 0.42) {
+          ctx.save();
+          ctx.globalAlpha = clamp((state.moodMix.night - 0.42) / 0.58, 0, 1);
+          ctx.fillStyle = pal.skyTop;
+          ctx.beginPath();
+          ctx.arc(celX + r * 0.42, celY - r * 0.22, r * 0.84, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Облака
+        clouds.forEach((cl) => {
+          const cx = cl.x * state.width;
+          const cy = cl.y * state.height;
+          const cr = Math.min(state.width, state.height) * 0.034 * cl.scale;
+          ctx.fillStyle = pal.cloudColor;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+          ctx.arc(cx + cr * 0.88, cy + cr * 0.12, cr * 0.8, 0, Math.PI * 2);
+          ctx.arc(cx - cr * 0.85, cy + cr * 0.15, cr * 0.75, 0, Math.PI * 2);
+          ctx.arc(cx + cr * 0.34, cy - cr * 0.44, cr * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function drawHillsAndPond(pal) {
+        const layer = (yFn, rgb, alpha = 1) => {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.moveTo(0, state.height);
+          for (let i = 0; i <= 44; i++) {
+            const nx = i / 44;
+            ctx.lineTo(nx * state.width, yFn(nx));
+          }
+          ctx.lineTo(state.width, state.height);
+          ctx.closePath();
+
+          const g = ctx.createLinearGradient(0, state.height * 0.52, 0, state.height);
+          g.addColorStop(0, `rgb(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])})`);
+          g.addColorStop(1, `rgb(${Math.max(0, Math.round(rgb[0] * 0.65))}, ${Math.max(0, Math.round(rgb[1] * 0.65))}, ${Math.max(0, Math.round(rgb[2] * 0.65))})`);
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.restore();
+        };
+
+        layer(getFarHillY, pal.farHillRGB, 0.92);
+        layer(getMidHillY, pal.midHillRGB, 0.96);
+        layer(getFrontHillY, pal.frontHillRGB, 1.0);
+
+        // Спокойный лесной прудик / росинка с мягким отражением
+        const pondX = state.width * 0.66;
+        const pondY = getFrontHillY(0.66) + state.height * 0.055;
+        const pondRx = clamp(state.width * 0.11, 56, 130);
+        const pondRy = clamp(state.height * 0.024, 14, 28);
+
+        ctx.save();
+        const pGrad = ctx.createRadialGradient(pondX, pondY - 2, 4, pondX, pondY, pondRx);
+        if (state.moodMix.night > 0.5) {
+          pGrad.addColorStop(0, 'rgba(130, 175, 245, 0.72)');
+          pGrad.addColorStop(1, 'rgba(42, 68, 118, 0.55)');
+        } else {
+          pGrad.addColorStop(0, 'rgba(166, 228, 250, 0.72)');
+          pGrad.addColorStop(1, 'rgba(84, 156, 178, 0.52)');
+        }
+        ctx.fillStyle = pGrad;
+        ctx.beginPath();
+        ctx.ellipse(pondX, pondY, pondRx, pondRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Мягкие блики на воде
+        ctx.strokeStyle = 'rgba(255, 250, 225, 0.45)';
+        ctx.lineWidth = 1.6;
+        for (let r = 0; r < 2; r++) {
+          const wave = Math.sin(state.time * 2.2 + r * 1.8) * 6;
+          ctx.beginPath();
+          ctx.ellipse(pondX + wave, pondY, pondRx * (0.42 + r * 0.25), pondRy * (0.38 + r * 0.25), 0, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCottageAndLantern(pal) {
+        const s = clamp(Math.min(state.width, state.height) / 720, 0.64, 1.12);
+
+        // Волшебный домик
+        const cx = cottage.x * state.width;
+        const cy = cottage.y;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(s, s);
+
+        const glowStrength = clamp(pal.glowAlpha * 0.75 + cottage.glowBoost, 0.2, 1.3);
+        const halo = ctx.createRadialGradient(0, -32, 4, 0, -32, 82 * glowStrength);
+        halo.addColorStop(0, `rgba(255, 224, 124, ${0.52 * glowStrength})`);
+        halo.addColorStop(1, 'rgba(255, 180, 90, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, -32, 82 * glowStrength, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Труба и дымок
+        ctx.fillStyle = '#8d6e63';
+        ctx.beginPath();
+        ctx.roundRect(18, -80, 13, 25, 4);
+        ctx.fill();
+
+        for (let i = 0; i < 3; i++) {
+          const p = (state.time * 0.22 + i * 0.33) % 1;
+          ctx.fillStyle = `rgba(255, 246, 232, ${(1 - p) * 0.3})`;
+          ctx.beginPath();
+          ctx.arc(24 + Math.sin(state.time * 1.5 + i) * 9 + p * 12, -86 - p * 34, (5 + p * 7) * (1 - p * 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Стены
+        ctx.fillStyle = '#fff5e4';
+        ctx.beginPath();
+        ctx.roundRect(-36, -52, 72, 54, 12);
+        ctx.fill();
+
+        // Крыша
+        ctx.fillStyle = '#e67ea2';
+        ctx.beginPath();
+        ctx.moveTo(-46, -48);
+        ctx.quadraticCurveTo(0, -92, 46, -48);
+        ctx.quadraticCurveTo(0, -42, -46, -48);
+        ctx.closePath();
+        ctx.fill();
+
+        // Дверь и светящееся окошко
+        ctx.fillStyle = '#b57c5c';
+        ctx.beginPath();
+        ctx.roundRect(-23, -27, 17, 29, [8, 8, 2, 2]);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffe082';
+        ctx.beginPath();
+        ctx.arc(11, -25, 10.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#b57c5c';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Фонарик на ветке дерева
+        const lx = treeLantern.x * state.width;
+        const ly = treeLantern.y;
+        const topY = getMidHillY(treeLantern.x) - state.height * 0.22;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(48, 34, 54, 0.72)';
+        ctx.lineWidth = 9 * s;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lx - 24 * s, getMidHillY(treeLantern.x) + 12);
+        ctx.quadraticCurveTo(lx - 12 * s, topY + 24 * s, lx + 16 * s, topY);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(72, 118, 92, 0.62)';
+        ctx.beginPath();
+        ctx.arc(lx - 16 * s, topY - 12 * s, 32 * s, 0, Math.PI * 2);
+        ctx.arc(lx + 14 * s, topY - 9 * s, 25 * s, 0, Math.PI * 2);
+        ctx.fill();
+
+        const swing = Math.sin(treeLantern.swingPhase) * 0.2;
+        ctx.translate(lx + 10 * s, topY + 2 * s);
+        ctx.rotate(swing);
+
+        const cord = 26 * s;
+        ctx.strokeStyle = '#ffe294';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, cord);
+        ctx.stroke();
+
+        const lampY = cord + 12 * s;
+        const lGlow = clamp(pal.glowAlpha + treeLantern.glowBoost, 0.25, 1.35);
+        const lHalo = ctx.createRadialGradient(0, lampY, 3, 0, lampY, 64 * s * lGlow);
+        lHalo.addColorStop(0, `rgba(255, 232, 138, ${0.68 * lGlow})`);
+        lHalo.addColorStop(1, 'rgba(255, 198, 86, 0)');
+        ctx.fillStyle = lHalo;
+        ctx.beginPath();
+        ctx.arc(0, lampY, 64 * s * lGlow, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.roundRect(-9.5 * s, cord + 2 * s, 19 * s, 20 * s, 7 * s);
+        ctx.fill();
+
+        ctx.fillStyle = '#8d5b4c';
+        ctx.beginPath();
+        ctx.roundRect(-11.5 * s, cord - 2 * s, 23 * s, 5.5 * s, 2.5 * s);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawFlowers() {
+        flowers.forEach((fl) => {
+          const fx = fl.rx * state.width;
+          const fy = getFrontHillY(fl.rx) + 4;
+          const s = fl.size * zlata.scale * (1 + fl.bloomBoost * 0.28);
+          const sway =
+            Math.sin(state.time * 1.85 + fl.swayPhase) * 0.11 +
+            Math.sin(state.time * 9.5 + fl.swayPhase) * fl.swayBoost * 0.28;
+
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.rotate(sway);
+          ctx.scale(s, s);
+
+          ctx.strokeStyle = '#68b684';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(3, -12, 0, -22);
+          ctx.stroke();
+
+          ctx.fillStyle = '#7ac996';
+          ctx.beginPath();
+          ctx.ellipse(-6, -10, 6, 3, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(6, -13, 6, 3, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.translate(0, -24);
+          for (let p = 0; p < 5; p++) {
+            ctx.save();
+            ctx.rotate((p * Math.PI * 2) / 5);
+            ctx.fillStyle = fl.petalColor;
+            ctx.beginPath();
+            ctx.ellipse(0, -6.5, 4.5, 6.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.fillStyle = fl.centerColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        });
+      }
+
+      function drawBunny() {
+        const bx = bunny.x * state.width;
+        const by = bunny.y - bunny.hopHeight;
+        const s = zlata.scale * 0.9;
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(bunny.facing * s, s);
+
+        // Тень
+        ctx.save();
+        ctx.translate(0, bunny.hopHeight);
+        ctx.fillStyle = 'rgba(18, 12, 30, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 20, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const earW = Math.sin(bunny.earPhase) * 0.14;
+
+        // Дальнее ушко
+        ctx.save();
+        ctx.translate(-5, -24);
+        ctx.rotate(-0.22 + earW);
+        ctx.fillStyle = '#f2eae0';
+        ctx.beginPath();
+        ctx.ellipse(0, -13, 6.2, 14.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Хвостик и тельце
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-17, -8, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fffaf2';
+        ctx.beginPath();
+        ctx.ellipse(-2, -11, 16.5, 12.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Голова
+        ctx.fillStyle = '#fffaf2';
+        ctx.beginPath();
+        ctx.arc(10, -21, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ближнее ушко
+        ctx.save();
+        ctx.translate(6, -27);
+        ctx.rotate(0.16 - earW);
+        ctx.fillStyle = '#fffaf2';
+        ctx.beginPath();
+        ctx.ellipse(0, -13, 6.2, 14.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffb5c2';
+        ctx.beginPath();
+        ctx.ellipse(0, -13, 3.1, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Румянец и глазки
+        ctx.fillStyle = 'rgba(255, 155, 175, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(13, -18, 3.4, 2.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#2d2438';
+        if (bunny.happyTimer > 0) {
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(15, -22, 2.9, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(15.5, -22, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(16.2, -23, 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#ff8fa3';
+        ctx.beginPath();
+        ctx.arc(22, -19.5, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawOwl() {
+        if (owl.visibility <= 0.02) return;
+        const ox = owl.x * state.width;
+        const oy = owl.y;
+        const s = zlata.scale * 0.95;
+
+        ctx.save();
+        ctx.globalAlpha = clamp(owl.visibility, 0, 1);
+        ctx.translate(ox, oy);
+        if (owl.spinTimer > 0) {
+          const p = 1 - clamp(owl.spinTimer / 0.8, 0, 1);
+          ctx.rotate(Math.sin(p * Math.PI) * 0.35);
+        }
+        ctx.scale(s, s);
+
+        const glowR = 54 + Math.sin(owl.glowPhase) * 7;
+        const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
+        grad.addColorStop(0, 'rgba(255, 232, 148, 0.58)');
+        grad.addColorStop(1, 'rgba(255, 200, 110, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const flap = Math.sin(owl.wingPhase) * 0.45;
+        ctx.fillStyle = '#b694e0';
+        ctx.save();
+        ctx.translate(-16, -2);
+        ctx.rotate(-0.35 + flap);
+        ctx.beginPath();
+        ctx.ellipse(-9, 2, 11, 6, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(16, -2);
+        ctx.rotate(0.35 - flap);
+        ctx.beginPath();
+        ctx.ellipse(9, 2, 11, 6, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#cbb0e3';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 18, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff5e4';
+        ctx.beginPath();
+        ctx.ellipse(0, 7, 11, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#b694e0';
+        ctx.beginPath();
+        ctx.moveTo(-13, -12);
+        ctx.lineTo(-17, -23);
+        ctx.lineTo(-6, -17);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(13, -12);
+        ctx.lineTo(17, -23);
+        ctx.lineTo(6, -17);
+        ctx.closePath();
+        ctx.fill();
+
+        [-7.5, 7.5].forEach((ex) => {
+          ctx.fillStyle = '#fffdf7';
+          ctx.beginPath();
+          ctx.arc(ex, -7, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#2c223e';
+          ctx.beginPath();
+          ctx.arc(ex, -7, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(ex + 1.1, -8.2, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#ffbe55';
+        ctx.beginPath();
+        ctx.moveTo(-3.5, -2);
+        ctx.lineTo(3.5, -2);
+        ctx.lineTo(0, 3.5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawZlata() {
+        const zx = zlata.x * state.width;
+        const zy = zlata.y - zlata.jumpOffset;
+        const breath = Math.sin(zlata.breathPhase);
+        const walkSwing = zlata.isWalking ? Math.sin(zlata.walkPhase) : 0;
+
+        ctx.save();
+        ctx.translate(zx, zy);
+
+        // Тень
+        ctx.save();
+        ctx.translate(0, zlata.jumpOffset);
+        const sScale = clamp(1 - zlata.jumpOffset / 160, 0.55, 1);
+        ctx.fillStyle = 'rgba(18, 12, 30, 0.26)';
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 26 * zlata.scale * sScale, 7 * zlata.scale * sScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.scale(zlata.facing * zlata.scale, zlata.scale);
+        if (zlata.isWalking) {
+          ctx.rotate(walkSwing * 0.045);
+        }
+
+        const torsoY = -36 + breath * 1.2;
+        const hairSway = Math.sin(zlata.hairPhase) * 3.4 + (zlata.isWalking ? -walkSwing * 3.8 : 0);
+
+        // Задняя прядь золотистых волос
+        ctx.fillStyle = '#e8a838';
+        ctx.beginPath();
+        ctx.moveTo(-12, torsoY - 26);
+        ctx.quadraticCurveTo(-24 + hairSway, torsoY - 8, -19 + hairSway, torsoY + 12);
+        ctx.quadraticCurveTo(-8 + hairSway * 0.5, torsoY + 6, -6, torsoY - 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ножки
+        const drawLeg = (angle, isFront) => {
+          ctx.save();
+          ctx.translate(isFront ? 5 : -5, -18);
+          ctx.rotate(angle);
+          ctx.fillStyle = isFront ? '#ffe0c2' : '#f2cda9';
+          ctx.beginPath();
+          ctx.roundRect(-3.5, 0, 7, 15, 3.5);
+          ctx.fill();
+
+          ctx.fillStyle = '#ff8fab';
+          ctx.beginPath();
+          ctx.ellipse(2, 15.5, 6.5, 3.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawLeg(zlata.isWalking ? -walkSwing * 0.44 : -0.04, false);
+        drawLeg(zlata.isWalking ? walkSwing * 0.44 : 0.04, true);
+
+        // Дальняя рука
+        ctx.save();
+        ctx.translate(-9, torsoY + 4);
+        ctx.rotate(zlata.isWalking ? -walkSwing * 0.34 : 0.12);
+        ctx.fillStyle = '#f2cda9';
+        ctx.beginPath();
+        ctx.roundRect(-3, 0, 6, 16, 3);
+        ctx.fill();
+        ctx.restore();
+
+        // Платьице
+        const dressGrad = ctx.createLinearGradient(0, torsoY, 0, torsoY + 26);
+        dressGrad.addColorStop(0, '#ffe47a');
+        dressGrad.addColorStop(1, '#ffbe3b');
+        ctx.fillStyle = dressGrad;
+        ctx.beginPath();
+        ctx.moveTo(-10, torsoY);
+        ctx.lineTo(10, torsoY);
+        ctx.lineTo(18, torsoY + 24);
+        ctx.quadraticCurveTo(0, torsoY + 28, -18, torsoY + 24);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ff9ebb';
+        ctx.beginPath();
+        ctx.roundRect(-11, torsoY + 2, 22, 4.5, 2.2);
+        ctx.fill();
+
+        // Ближняя рука (машет при приветствии или поднимает волшебный фонарик в ночной сцене)
+        ctx.save();
+        ctx.translate(9, torsoY + 4);
+        if (zlata.waveTimer > 0) {
+          ctx.rotate(Math.sin(state.time * 16) * 0.44 - 1.15);
+        } else if (zlata.lanternRaised > 0.05) {
+          ctx.rotate(-1.05 * zlata.lanternRaised);
+        } else {
+          ctx.rotate(zlata.isWalking ? walkSwing * 0.36 : -0.14);
+        }
+        ctx.fillStyle = '#ffe0c2';
+        ctx.beginPath();
+        ctx.roundRect(-3, 0, 6.2, 16, 3.1);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 17, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Волшебный фонарик в руке Златы в ночных сценах
+        if (zlata.lanternRaised > 0.05) {
+          ctx.save();
+          ctx.translate(0, 21);
+          ctx.globalAlpha = clamp(zlata.lanternRaised, 0, 1);
+          const lGrad = ctx.createRadialGradient(0, 0, 3, 0, 0, 58);
+          lGrad.addColorStop(0, 'rgba(255, 238, 150, 0.85)');
+          lGrad.addColorStop(1, 'rgba(255, 200, 90, 0)');
+          ctx.fillStyle = lGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, 58, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          ctx.roundRect(-6.5, -7, 13, 15, 5);
+          ctx.fill();
+
+          ctx.fillStyle = '#8d5b4c';
+          ctx.beginPath();
+          ctx.roundRect(-8, -9.5, 16, 4, 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Голова и лицо
+        const headY = torsoY - 17;
+        ctx.save();
+        ctx.translate(0, headY);
+
+        ctx.fillStyle = '#f7be43';
+        ctx.beginPath();
+        ctx.arc(0, -1, 16.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffe5cc';
+        ctx.beginPath();
+        ctx.arc(1.5, 1.5, 14.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f7be43';
+        ctx.beginPath();
+        ctx.moveTo(-14, -4);
+        ctx.quadraticCurveTo(-4, -14, 13, -7);
+        ctx.quadraticCurveTo(4, -2, -2, -4);
+        ctx.quadraticCurveTo(-8, 1, -14, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(-13, -4);
+        ctx.rotate(-0.4 + hairSway * 0.04);
+        ctx.fillStyle = '#f7be43';
+        ctx.beginPath();
+        ctx.ellipse(-6, 4, 8, 5, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ff8fab';
+        ctx.beginPath();
+        ctx.arc(0, 1, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Ободок
+        ctx.strokeStyle = '#ff9ebb';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, -1, 15.2, Math.PI * 1.15, Math.PI * 1.88);
+        ctx.stroke();
+
+        // Глазки
+        [-3.5, 7.5].forEach((ex) => {
+          if (zlata.happyTimer > 0 && zlata.jumpOffset > 2) {
+            ctx.strokeStyle = '#36263d';
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(ex, 1, 3.2, Math.PI * 1.1, Math.PI * 1.9);
+            ctx.stroke();
+          } else if (zlata.isBlinking) {
+            ctx.strokeStyle = '#36263d';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ex - 3, 1);
+            ctx.lineTo(ex + 3, 1);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#36263d';
+            ctx.beginPath();
+            ctx.ellipse(ex, 1, 3.1, 3.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex + 1.1, -0.4, 1.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        ctx.fillStyle = 'rgba(255, 145, 165, 0.48)';
+        ctx.beginPath();
+        ctx.ellipse(-6.5, 5.5, 3.6, 2.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(10.5, 5.5, 3.6, 2.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#9c5268';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (zlata.happyTimer > 0) {
+          ctx.arc(2.5, 5.5, 4.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        } else {
+          ctx.arc(2.5, 5.5, 3.2, 0.2 * Math.PI, 0.8 * Math.PI);
+        }
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawButterflies() {
+        butterflies.forEach((bf) => {
+          const bx = bf.x * state.width;
+          const by = bf.y * state.height;
+          const s = clamp(Math.min(state.width, state.height) / 760, 0.68, 1.12);
+          const wingOpen = Math.max(0.18, Math.abs(Math.cos(bf.wingPhase)));
+          const dir = bf.vx >= 0 ? 1 : -1;
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.scale(dir * s, s);
+
+          ctx.save();
+          ctx.scale(wingOpen, 1);
+          ctx.fillStyle = bf.color;
+          ctx.beginPath();
+          ctx.ellipse(-6, -3, 7.2, 5.2, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(-5, 3.4, 5.2, 3.8, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.scale(wingOpen * 0.85, 1);
+          ctx.fillStyle = bf.accent;
+          ctx.beginPath();
+          ctx.ellipse(6, -3, 6.8, 4.8, 0.3, 0, Math.PI * 2);
+          ctx.ellipse(5, 3.4, 4.8, 3.4, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#4a354f';
+          ctx.beginPath();
+          ctx.roundRect(-1.5, -5.5, 3, 11, 1.5);
+          ctx.fill();
+
+          ctx.restore();
+        });
+      }
+
+      function drawQuestConstellationOnCanvas() {
+        if (state.sceneIndex !== 4 || !state.questStars.length) return;
+
+        // Соединительные золотые нити созвездия
+        ctx.save();
+        for (let i = 0; i < state.questStars.length - 1; i++) {
+          const a = state.questStars[i];
+          const b = state.questStars[i + 1];
+          const ax = a.nx * state.width;
+          const ay = a.ny * state.height;
+          const bx = b.nx * state.width;
+          const by = b.ny * state.height;
+
+          if (a.lit && b.lit) {
+            ctx.strokeStyle = 'rgba(255, 228, 128, 0.92)';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = 'rgba(255, 210, 100, 0.8)';
+            ctx.shadowBlur = 12;
+          } else {
+            ctx.strokeStyle = 'rgba(255, 240, 195, 0.26)';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 6]);
+          }
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+        }
+
+        // Сами 7 звёзд созвездия
+        state.questStars.forEach((st) => {
+          const sx = st.nx * state.width;
+          const sy = st.ny * state.height;
+          const pulse = 0.88 + 0.14 * Math.sin(state.time * 3.2 + st.pulsePhase);
+          const baseR = clamp(Math.min(state.width, state.height) * 0.032, 18, 28) * pulse;
+
+          const haloR = baseR * (st.lit ? 2.6 : 2.1);
+          const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, haloR);
+          if (st.lit) {
+            halo.addColorStop(0, 'rgba(255, 232, 130, 0.82)');
+            halo.addColorStop(1, 'rgba(255, 175, 195, 0)');
+          } else {
+            halo.addColorStop(0, 'rgba(255, 248, 214, 0.45)');
+            halo.addColorStop(1, 'rgba(255, 248, 214, 0)');
+          }
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawStar4(
+            sx,
+            sy,
+            baseR,
+            baseR * 0.38,
+            state.time * (st.lit ? 0.6 : 0.25) + st.pulsePhase,
+            st.lit ? '#ffe066' : '#fff8d6',
+            1
+          );
+
+          // Подпись слова рядом со звездой
+          ctx.font = `bold ${clamp(Math.round(state.width * 0.022), 12, 15)}px "Trebuchet MS", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = st.lit ? '#fff5b8' : 'rgba(255, 248, 230, 0.72)';
+          ctx.fillText(st.lit ? st.word : '★', sx, sy + baseR + 15);
+        });
+
+        // Кнопка перехода к открытке после завершения задания
+        if (state.questCompleted && state.goToPostcardBtn) {
+          const btn = state.goToPostcardBtn;
+          btn.x = state.width * 0.5;
+          btn.y = state.height * 0.53;
+          btn.w = Math.min(270, state.width * 0.74);
+          btn.h = 46;
+
+          ctx.save();
+          ctx.translate(btn.x, btn.y);
+          const bGrad = ctx.createLinearGradient(-btn.w / 2, 0, btn.w / 2, 0);
+          bGrad.addColorStop(0, '#ffd166');
+          bGrad.addColorStop(1, '#ff9ebb');
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.roundRect(-btn.w / 2, -btn.h / 2, btn.w, btn.h, btn.h / 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fffbe8';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#2b1836';
+          ctx.font = 'bold 15px "Trebuchet MS", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎁 Открыть открытку для Златы', 0, 1);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawFirefliesAndParticles(pal) {
+        if (pal.fireflyAlpha > 0.04) {
+          fireflies.forEach((ff) => {
+            const fx = ff.x * state.width;
+            const fy = ff.y * state.height;
+            const pulse = 0.45 + 0.55 * Math.sin(state.time * 2.7 + ff.phase);
+            const alpha = pal.fireflyAlpha * pulse;
+
+            const g = ctx.createRadialGradient(fx, fy, 1, fx, fy, ff.size * 5);
+            g.addColorStop(0, `rgba(255, 246, 155, ${alpha * 0.8})`);
+            g.addColorStop(1, 'rgba(255, 220, 110, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(fx, fy, ff.size * 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255, 252, 215, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(fx, fy, ff.size * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        ripples.forEach((rp) => {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 242, 188, ${rp.alpha})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        particles.forEach((pt) => {
+          if (pt.kind === 'heart') {
+            drawHeart(pt.x, pt.y, pt.size * 1.35, pt.rot, '#ff8fab', pt.alpha);
+          } else if (pt.kind === 'star') {
+            drawStar4(pt.x, pt.y, pt.size * 1.45, pt.size * 0.5, pt.rot, pt.color, pt.alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = clamp(pt.alpha, 0, 1);
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      }
+
+      // =========================================================================
+      // 9. ЦИКЛ ОБНОВЛЕНИЯ (DELTA-TIME)
+      // =========================================================================
+      function update(dt) {
+        state.time += dt;
+
+        const currentScene = SCENES[state.sceneIndex] || SCENES[0];
+        const targetMood = currentScene.mood;
+        const moodRate = clamp(dt * 1.8, 0, 1);
+        state.moodMix.day += (targetMood.day - state.moodMix.day) * moodRate;
+        state.moodMix.sunset += (targetMood.sunset - state.moodMix.sunset) * moodRate;
+        state.moodMix.night += (targetMood.night - state.moodMix.night) * moodRate;
+
+        // Плавный переход между сценами
+        if (state.pendingSceneIndex !== null) {
+          state.transitionAlpha = Math.min(1, state.transitionAlpha + dt * 3.8);
+          if (state.transitionAlpha >= 1) {
+            applySceneImmediate(state.pendingSceneIndex);
+            state.pendingSceneIndex = null;
+          }
+        } else if (state.transitionAlpha > 0) {
+          state.transitionAlpha = Math.max(0, state.transitionAlpha - dt * 3.2);
+        }
+
+        // Автопроигрывание сюжетных сцен (1 -> 2 -> 3 -> 4)
+        if (state.autoplay && currentScene.autoDuration > 0 && state.pendingSceneIndex === null) {
+          state.autoplayTimer += dt;
+          if (state.autoplayTimer >= currentScene.autoDuration) {
+            state.autoplayTimer = 0;
+            if (state.sceneIndex < 4) {
+              goToScene(state.sceneIndex + 1);
+            } else {
+              setAutoplay(false);
+            }
+          }
+        }
+
+        // Облака
+        clouds.forEach((cl) => {
+          cl.x += cl.speed * dt;
+          if (cl.x > 1.18) cl.x = -0.18;
+        });
+
+        // Падающие звёзды в ночных сценах
+        if (state.moodMix.night > 0.45) {
+          shootingStarTimer -= dt;
+          if (shootingStarTimer <= 0) {
+            shootingStarTimer = 3.2 + Math.random() * 3.4;
+            shootingStars.push({
+              x: state.width * (0.2 + Math.random() * 0.65),
+              y: state.height * (0.08 + Math.random() * 0.2),
+              vx: -(170 + Math.random() * 110),
+              vy: 95 + Math.random() * 65,
+              life: 0,
+              maxLife: 0.95,
+              alpha: 1
+            });
+          }
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ss = shootingStars[i];
+          ss.life += dt;
+          ss.x += ss.vx * dt;
+          ss.y += ss.vy * dt;
+          ss.alpha = clamp(1 - ss.life / ss.maxLife, 0, 1);
+          if (ss.life >= ss.maxLife) shootingStars.splice(i, 1);
+        }
+
+        // Злата
+        zlata.breathPhase += dt * 2.3;
+        zlata.hairPhase += dt * 2.0;
+
+        zlata.blinkTimer -= dt;
+        if (!zlata.isBlinking && zlata.blinkTimer <= 0) {
+          zlata.isBlinking = true;
+          zlata.blinkTimer = 2.4 + Math.random() * 2.5;
+        } else if (zlata.isBlinking) {
+          // Короткое естественное моргание
+          if (Math.sin(state.time * 24) < -0.6) {
+            zlata.isBlinking = false;
+          }
+        }
+
+        if (zlata.waveTimer > 0) zlata.waveTimer = Math.max(0, zlata.waveTimer - dt);
+        if (zlata.happyTimer > 0) zlata.happyTimer = Math.max(0, zlata.happyTimer - dt);
+
+        const targetLantern = state.sceneIndex >= 3 ? 1 : 0;
+        zlata.lanternRaised += (targetLantern - zlata.lanternRaised) * clamp(dt * 3.0, 0, 1);
+
+        if (zlata.jumpOffset > 0 || zlata.jumpVel !== 0) {
+          zlata.jumpOffset += zlata.jumpVel * dt;
+          zlata.jumpVel -= 540 * dt;
+          if (zlata.jumpOffset <= 0) {
+            zlata.jumpOffset = 0;
+            zlata.jumpVel = 0;
+          }
+        }
+
+        if (zlata.targetX !== null) {
+          const diff = zlata.targetX - zlata.x;
+          if (Math.abs(diff) > 0.008) {
+            zlata.isWalking = true;
+            zlata.facing = diff >= 0 ? 1 : -1;
+            zlata.x += Math.sign(diff) * Math.min(Math.abs(diff), 0.13 * dt);
+            zlata.walkPhase += dt * 9.5;
+          } else {
+            zlata.x = zlata.targetX;
+            zlata.targetX = null;
+            zlata.isWalking = false;
+          }
+        } else {
+          zlata.isWalking = false;
+        }
+        zlata.y = getFrontHillY(zlata.x);
+
+        // Кролик
+        bunny.earPhase += dt * 2.6;
+        if (bunny.happyTimer > 0) bunny.happyTimer = Math.max(0, bunny.happyTimer - dt);
+        if (bunny.targetX !== null) {
+          const bDiff = bunny.targetX - bunny.x;
+          if (Math.abs(bDiff) > 0.01) {
+            bunny.facing = bDiff >= 0 ? 1 : -1;
+            bunny.x += Math.sign(bDiff) * Math.min(Math.abs(bDiff), 0.14 * dt);
+            bunny.hopPhase += dt * 11;
+            bunny.hopHeight = Math.abs(Math.sin(bunny.hopPhase)) * 13 * zlata.scale;
+          } else {
+            bunny.x = bunny.targetX;
+            bunny.targetX = null;
+            bunny.hopHeight = 0;
+          }
+        } else {
+          bunny.hopPhase += dt * 1.4;
+          bunny.hopHeight = Math.max(0, Math.sin(bunny.hopPhase) * 3.2 * zlata.scale);
+        }
+        bunny.y = getFrontHillY(bunny.x) + 6 * zlata.scale;
+
+        // Сова
+        const targetOwlVis = currentScene.showOwl ? 1 : 0;
+        owl.visibility += (targetOwlVis - owl.visibility) * clamp(dt * 2.5, 0, 1);
+        owl.wingPhase += dt * 4.0;
+        owl.bobPhase += dt * 1.7;
+        owl.glowPhase += dt * 2.4;
+        if (owl.spinTimer > 0) owl.spinTimer = Math.max(0, owl.spinTimer - dt);
+        owl.x = owl.baseX + Math.sin(state.time * 0.45) * 0.04;
+        owl.y = owl.baseY + Math.sin(owl.bobPhase) * (state.height * 0.02);
+
+        // Бабочки
+        butterflies.forEach((bf) => {
+          bf.wingPhase += dt * (10.5 + bf.flutterBoost * 11);
+          bf.driftPhase += dt * 1.65;
+          if (bf.flutterBoost > 0) bf.flutterBoost = Math.max(0, bf.flutterBoost - dt);
+          bf.x += bf.vx * dt;
+          bf.y += Math.sin(bf.driftPhase) * 0.026 * dt;
+          if (bf.x < 0.08) {
+            bf.x = 0.08;
+            bf.vx = Math.abs(bf.vx);
+          } else if (bf.x > 0.92) {
+            bf.x = 0.92;
+            bf.vx = -Math.abs(bf.vx);
+          }
+          bf.y = clamp(bf.y, 0.24, 0.66);
+        });
+
+        cottage.glowBoost = Math.max(0, cottage.glowBoost - dt * 0.55);
+        treeLantern.glowBoost = Math.max(0, treeLantern.glowBoost - dt * 0.55);
+        treeLantern.swingPhase += dt * (1.7 + treeLantern.glowBoost * 4);
+
+        flowers.forEach((fl) => {
+          fl.swayBoost = Math.max(0, fl.swayBoost - dt * 0.85);
+          fl.bloomBoost = Math.max(0, fl.bloomBoost - dt * 0.75);
+        });
+
+        // Звёзды задания мягко плавают вокруг своих точек
+        if (state.sceneIndex === 4) {
+          state.questStars.forEach((st) => {
+            if (!st.lit) {
+              st.nx = clamp(st.targetNx + Math.sin(state.time * 1.1 + st.pulsePhase) * 0.018, 0.1, 0.9);
+              st.ny = clamp(st.targetNy + Math.cos(state.time * 1.3 + st.pulsePhase) * 0.016, 0.16, 0.46);
+            } else {
+              st.nx += (st.targetNx - st.nx) * clamp(dt * 4, 0, 1);
+              st.ny += (st.targetNy - st.ny) * clamp(dt * 4, 0, 1);
+            }
+          });
+        }
+
+        // Светлячки
+        fireflies.forEach((ff) => {
+          ff.phase += dt * 1.4;
+          ff.x += (ff.vx + Math.cos(ff.phase) * 0.013) * dt;
+          ff.y += (ff.vy + Math.sin(ff.phase * 1.2) * 0.011) * dt;
+          if (ff.x < 0.03) ff.x = 0.97;
+          if (ff.x > 0.97) ff.x = 0.03;
+          if (ff.y < 0.25) ff.y = 0.85;
+          if (ff.y > 0.92) ff.y = 0.35;
+        });
+
+        // Волны и частицы
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].r += dt * 110;
+          ripples[i].alpha -= dt * 0.95;
+          if (ripples[i].alpha <= 0 || ripples[i].r >= ripples[i].maxR) ripples.splice(i, 1);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.life += dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 42 * dt;
+          pt.vx *= 0.985;
+          pt.rot += pt.vRot * dt;
+          pt.alpha = clamp(1 - pt.life / pt.maxLife, 0, 1);
+          if (pt.life >= pt.maxLife) particles.splice(i, 1);
+        }
+      }
+
+      function render() {
+        const pal = getBlendedPalette();
+        drawSky(pal);
+        drawHillsAndPond(pal);
+        drawCottageAndLantern(pal);
+        drawOwl();
+        drawBunny();
+        drawZlata();
+        drawFlowers();
+        drawButterflies();
+        drawQuestConstellationOnCanvas();
+        drawFirefliesAndParticles(pal);
+
+        if (state.transitionAlpha > 0.01) {
+          ctx.save();
+          ctx.fillStyle = `rgba(22, 14, 38, ${state.transitionAlpha * 0.72})`;
+          ctx.fillRect(0, 0, state.width, state.height);
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // 10. УПРАВЛЕНИЕ СЦЕНАМИ, ИНТЕРФЕЙСОМ И ОТКРЫТКОЙ
+      // =========================================================================
+      function setSubtitle(speaker, text) {
+        const spEl = document.getElementById('subtitle-speaker');
+        const txEl = document.getElementById('subtitle-text');
+        if (spEl) spEl.textContent = speaker;
+        if (txEl) txEl.textContent = text;
+      }
+
+      function applySceneImmediate(idx) {
+        state.sceneIndex = clamp(idx, 0, SCENES.length - 1);
+        state.autoplayTimer = 0;
+
+        const scene = SCENES[state.sceneIndex];
+        const titleOverlay = document.getElementById('title-overlay');
+        const questHud = document.getElementById('quest-hud');
+        const postcardWrap = document.getElementById('postcard-wrap');
+        const nextBtnText = document.getElementById('next-btn-text');
+
+        titleOverlay.classList.toggle('hidden', state.sceneIndex !== 0);
+        questHud.classList.toggle('hidden', state.sceneIndex !== 4);
+        postcardWrap.classList.toggle('hidden', state.sceneIndex !== 5);
+
+        document.querySelectorAll('.scene-dot-btn').forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.scene) === state.sceneIndex);
+        });
+
+        setSubtitle(scene.speaker, scene.subtitle);
+        if (nextBtnText) {
+          nextBtnText.textContent = scene.nextLabel;
+        }
+
+        if (state.sceneIndex === 1) {
+          zlata.targetX = 0.42;
+          bunny.targetX = 0.22;
+          zlata.waveTimer = 1.1;
+          spawnSparkles(zlata.x * state.width, zlata.y - 45 * zlata.scale, 12, false);
+        } else if (state.sceneIndex === 2) {
+          owl.baseX = 0.74;
+          owl.spinTimer = 0.8;
+          zlata.waveTimer = 1.2;
+          soundEngine.playOwlVoice();
+          spawnSparkles(owl.x * state.width, owl.y, 14, false);
+        } else if (state.sceneIndex === 3) {
+          zlata.targetX = 0.48;
+          treeLantern.glowBoost = 0.9;
+          cottage.glowBoost = 0.9;
+          spawnSparkles(zlata.x * state.width + 20, zlata.y - 75 * zlata.scale, 16, false);
+        } else if (state.sceneIndex === 4) {
+          initQuestStars();
+          layoutQuestConstellation();
+        } else if (state.sceneIndex === 5) {
+          applyWishToCard();
+          soundEngine.playFanfare();
+          for (let i = 0; i < 5; i++) {
+            spawnSparkles(
+              state.width * (0.18 + i * 0.16),
+              state.height * (0.28 + (i % 2) * 0.15),
+              12,
+              true
+            );
+          }
+        }
+      }
+
+      function goToScene(idx) {
+        const target = clamp(idx, 0, SCENES.length - 1);
+        if (target === state.sceneIndex && state.pendingSceneIndex === null) return;
+        state.pendingSceneIndex = target;
+      }
+
+      function setAutoplay(enable) {
+        state.autoplay = enable;
+        state.autoplayTimer = 0;
+        const icon = document.getElementById('autoplay-icon');
+        const btn = document.getElementById('autoplay-btn');
+        if (icon) icon.textContent = enable ? '⏸️' : '▶️';
+        if (btn) btn.classList.toggle('is-active', enable);
+      }
+
+      function applyWishToCard() {
+        const msgEl = document.getElementById('wish-message');
+        const signEl = document.getElementById('wish-signature');
+        const preset = PRESET_WISHES[state.activeWishTab] || PRESET_WISHES[0];
+
+        if (msgEl) {
+          msgEl.textContent = state.customWishText.trim() ? state.customWishText.trim() : preset.text;
+        }
+        if (signEl) {
+          signEl.textContent = state.customWishFrom.trim()
+            ? `С любовью для Златы от: ${state.customWishFrom.trim()} ✨`
+            : preset.sign;
+        }
+      }
+
+      // =========================================================================
+      // 11. ВЗАИМОДЕЙСТВИЕ С ХОЛСТОМ (КАСАНИЯ, МЫШЬ, КЛАВИАТУРА)
+      // =========================================================================
+      function checkQuestStarHit(px, py) {
+        if (state.sceneIndex !== 4) return false;
+
+        if (state.questCompleted && state.goToPostcardBtn) {
+          const b = state.goToPostcardBtn;
+          if (Math.abs(px - b.x) <= b.w * 0.55 && Math.abs(py - b.y) <= b.h * 0.65) {
+            goToScene(5);
+            return true;
+          }
+        }
+
+        const hitRadius = clamp(Math.min(state.width, state.height) * 0.068, 34, 56);
+        for (let i = 0; i < state.questStars.length; i++) {
+          const st = state.questStars[i];
+          const sx = st.nx * state.width;
+          const sy = st.ny * state.height;
+          if (Math.hypot(px - sx, py - sy) <= hitRadius) {
+            lightQuestStar(st);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function handleCanvasTap(px, py) {
+        soundEngine.unlockOnInteraction();
+
+        if (state.sceneIndex === 4 && checkQuestStarHit(px, py)) {
+          return;
+        }
+
+        // Нажатие на Злату
+        const zx = zlata.x * state.width;
+        const zy = zlata.y - zlata.jumpOffset - 42 * zlata.scale;
+        if (Math.hypot(px - zx, py - zy) < 52 * zlata.scale) {
+          zlata.waveTimer = 1.4;
+          zlata.happyTimer = 1.6;
+          if (zlata.jumpOffset <= 1) zlata.jumpVel = 240;
+          spawnSparkles(zx, zy, 14, true);
+          soundEngine.playChime(523.25, 3, 1.25);
+          setSubtitle('Злата', 'Ура! Давай дружить и искать волшебные огоньки в саду!');
+          return;
+        }
+
+        // Нажатие на кролика
+        const bx = bunny.x * state.width;
+        const by = bunny.y - bunny.hopHeight - 16 * zlata.scale;
+        if (Math.hypot(px - bx, py - by) < 42 * zlata.scale) {
+          bunny.happyTimer = 1.4;
+          bunny.hopHeight = 18 * zlata.scale;
+          bunny.targetX = clamp(bunny.x + (bunny.x > 0.5 ? -0.1 : 0.1), 0.12, 0.78);
+          spawnSparkles(bx, by, 10, true);
+          soundEngine.playChime(587.33, 2, 1.2);
+          setSubtitle('Пушистый Кролик', 'Прыг-скок! Я люблю мягкую травку и добрые сказки!');
+          return;
+        }
+
+        // Нажатие на сову
+        if (owl.visibility > 0.35) {
+          const ox = owl.x * state.width;
+          const oy = owl.y;
+          if (Math.hypot(px - ox, py - oy) < 44 * zlata.scale) {
+            owl.spinTimer = 0.8;
+            owl.glowPhase += 2.2;
+            spawnSparkles(ox, oy, 14, false);
+            soundEngine.playOwlVoice();
+            setSubtitle('Мудрая Совушка', 'Ух-ух! Пусть твои мечты сияют, как звёзды в вышине!');
+            return;
+          }
+        }
+
+        // Нажатие на бабочек
+        for (let i = 0; i < butterflies.length; i++) {
+          const bf = butterflies[i];
+          const bfx = bf.x * state.width;
+          const bfy = bf.y * state.height;
+          if (Math.hypot(px - bfx, py - bfy) < 34 * zlata.scale) {
+            bf.flutterBoost = 1.6;
+            bf.vx = -bf.vx * 1.25;
+            spawnSparkles(bfx, bfy, 10, false);
+            soundEngine.playChime(783.99, 2, 1.18);
+            return;
+          }
+        }
+
+        // Нажатие на цветы и луг/небо
+        spawnRipple(px, py);
+        spawnSparkles(px, py, state.sceneIndex === 3 ? 12 : 8, false);
+        soundEngine.playChime(440 + (1 - py / state.height) * 260, 1, 1);
+
+        flowers.forEach((fl) => {
+          const flx = fl.rx * state.width;
+          if (Math.abs(flx - px) < 80) {
+            fl.swayBoost = 1.0;
+            fl.bloomBoost = 1.0;
+          }
+        });
+
+        if (py > getFrontHillY(px / state.width) - 20 && state.sceneIndex !== 0 && state.sceneIndex !== 5) {
+          zlata.targetX = clamp(px / state.width, 0.14, 0.82);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        state.pointerDown = true;
+        state.lastPointer = { x: e.clientX, y: e.clientY };
+        handleCanvasTap(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.pointerDown || !state.lastPointer) return;
+        const dist = Math.hypot(e.clientX - state.lastPointer.x, e.clientY - state.lastPointer.y);
+        if (dist > 22) {
+          state.lastPointer = { x: e.clientX, y: e.clientY };
+          spawnSparkles(e.clientX, e.clientY, 3, false);
+          if (state.sceneIndex === 4) {
+            checkQuestStarHit(e.clientX, e.clientY);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerup', () => {
+        state.pointerDown = false;
+        state.lastPointer = null;
+      });
+
+      canvas.addEventListener('pointercancel', () => {
+        state.pointerDown = false;
+        state.lastPointer = null;
+      });
+
+      // Навешиваем обработчики кнопок интерфейса
+      document.getElementById('btn-home').addEventListener('click', () => {
+        soundEngine.unlockOnInteraction();
+        setAutoplay(false);
+        goToScene(0);
+      });
+
+      document.getElementById('btn-start-movie').addEventListener('click', () => {
+        soundEngine.unlockOnInteraction();
+        goToScene(1);
+      });
+
+      document.getElementById('btn-autoplay').addEventListener('click', () => {
+        soundEngine.unlockOnInteraction();
+        setAutoplay(!state.autoplay);
+        if (state.autoplay && state.sceneIndex === 0) {
+          goToScene(1);
+        }
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        soundEngine.toggleSound();
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        soundEngine.unlockOnInteraction();
+        setAutoplay(false);
+        goToScene(state.sceneIndex > 0 ? state.sceneIndex - 1 : SCENES.length - 1);
+      });
+
+      document.getElementById('btn-next').addEventListener('click', () => {
+        soundEngine.unlockOnInteraction();
+        if (state.sceneIndex === SCENES.length - 1) {
+          setAutoplay(false);
+          goToScene(1);
+        } else {
+          goToScene(state.sceneIndex + 1);
+        }
+      });
+
+      document.querySelectorAll('.scene-dot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          soundEngine.unlockOnInteraction();
+          setAutoplay(false);
+          goToScene(Number(btn.dataset.scene));
+        });
+      });
+
+      document.querySelectorAll('.mini-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          soundEngine.unlockOnInteraction();
+          setAutoplay(false);
+          goToScene(Number(chip.dataset.jump));
+        });
+      });
+
+      document.querySelectorAll('.wish-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.activeWishTab = Number(tab.dataset.wish);
+          state.customWishText = '';
+          document.getElementById('custom-wish-input').value = '';
+          document.querySelectorAll('.wish-tab').forEach((t) => {
+            t.classList.toggle('active', t === tab);
+          });
+          applyWishToCard();
+          soundEngine.playChime(587.33, 2, 1.25);
+        });
+      });
+
+      document.getElementById('btn-apply-wish').addEventListener('click', () => {
+        state.customWishText = document.getElementById('custom-wish-input').value;
+        state.customWishFrom = document.getElementById('custom-from-input').value;
+        applyWishToCard();
+        spawnSparkles(state.width * 0.5, state.height * 0.45, 16, true);
+        soundEngine.playChime(659.25, 3, 1.2);
+      });
+
+      document.getElementById('btn-replay-quest').addEventListener('click', () => {
+        setAutoplay(false);
+        goToScene(4);
+      });
+
+      document.getElementById('btn-replay-movie').addEventListener('click', () => {
+        setAutoplay(false);
+        goToScene(1);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight') {
+          soundEngine.unlockOnInteraction();
+          goToScene(Math.min(SCENES.length - 1, state.sceneIndex + 1));
+        } else if (e.key === 'ArrowLeft') {
+          soundEngine.unlockOnInteraction();
+          goToScene(Math.max(0, state.sceneIndex - 1));
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          soundEngine.unlockOnInteraction();
+          setAutoplay(!state.autoplay);
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // =========================================================================
+      // 12. ИНИЦИАЛИЗАЦИЯ И ЗАПУСК
+      // =========================================================================
+      resizeCanvas();
+      applyWishToCard();
+      applySceneImmediate(0);
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = clamp((now - lastTime) / 1000, 0.001, 0.05);
+        lastTime = now;
+
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
